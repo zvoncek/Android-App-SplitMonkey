@@ -1,6 +1,5 @@
 [versions]
-#agp = "9.4.1"   #includes Kotlin version
-kotlin = "2.0.21"
+agp = "9.4.1"   #includes Kotlin version -> We will overwrite it
 coreKtx = "1.19.1"
 junit = "4.13.2"
 junitVersion = "1.3.0"
@@ -26,5 +25,4 @@ firebase-firestore = { group = "com.google.firebase", name = "firebase-firestore
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
-kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
 
