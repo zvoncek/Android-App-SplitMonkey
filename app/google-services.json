@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "532970808527",
+    "project_id": "fir-auth-fbda2",
+    "storage_bucket": "fir-auth-fbda2.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:532970808527:android:4b01143f4dc203db0143ba",
+        "android_client_info": {
+          "package_name": "com.example.splitmonkey_1"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "532970808527-pgjdahh8n8lj6bnb6p60ep5hohsmic9s.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCEaj4Zb5poUCUPODdJvfy6sgypQunZPBc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "532970808527-pgjdahh8n8lj6bnb6p60ep5hohsmic9s.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

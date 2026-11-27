@@ -1,0 +1,11 @@
+<resources>
+    <string name="app_name">SplitMonkey_1</string>
+    <string name="sign_in">SIGN IN</string>
+    <string name="no_account_yet_click_here">No account yet - click here</string>
+    <string name="show_password">Show password</string>
+    <string name="register">REGISTER</string>
+    <string name="login">Login</string>
+
+    <string name="errorAmount">You entered an unvalid amount.</string>
+    <string name="errorExpense">You have to name your expense.</string>
+</resources>
