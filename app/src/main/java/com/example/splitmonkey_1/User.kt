@@ -1,6 +1,5 @@
 package com.example.splitmonkey_1
 
-package com.example.firebaseauthdemo.firebase
 
 /**
  * Data class representing a user in the Firestore database.

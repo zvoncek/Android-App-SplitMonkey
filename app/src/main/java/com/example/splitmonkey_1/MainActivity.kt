@@ -1,7 +1,9 @@
 package com.example.splitmonkey_1
 
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
+import android.util.Log
 import android.widget.Button
 import android.widget.TextView
 import android.widget.Toast
@@ -10,6 +12,13 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 
+import com.google.firebase.Firebase
+import com.google.firebase.firestore.firestore
+import androidx.lifecycle.lifecycleScope
+import com.example.splitmonkey_1.FirestoreClass
+import com.example.splitmonkey_1.User
+import com.google.firebase.auth.FirebaseAuth
+import kotlinx.coroutines.launch
 class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -43,9 +52,7 @@ class MainActivity : AppCompatActivity() {
         }
 
 
-    }
-
-    /*
+        /*
     private fun readAndValidateExpense(): Expense? {
                         //(title, amount, method)
         val expenseTitleEdit = findViewById<TextView>(R.id.expenseInput)
@@ -85,12 +92,14 @@ class MainActivity : AppCompatActivity() {
         return Expense(expenseTitleText, moneyNumber, )
 
     } */
+    }
 
     /** REFERS to FirestoreClass
      * Load user data from Firestore and populate the UI.
      *
      * @param userId The unique ID of the user whose data is being loaded.
      */
+    private val firestoreClass = FirestoreClass() // Firestore interaction helper class
 
     private fun loadUserData(userId: String) {
         lifecycleScope.launch {
@@ -99,7 +108,6 @@ class MainActivity : AppCompatActivity() {
                 val data = firestoreClass.loadUserData(userId)
                 if (data != null) {
                     val user = User.fromMap(data) // Convert Firestore data into a User object
-                    populateUI(user) // Populate the UI with user data
                 } else {
                     Toast.makeText(this@MainActivity, "No user data found.", Toast.LENGTH_SHORT).show()
                 }
