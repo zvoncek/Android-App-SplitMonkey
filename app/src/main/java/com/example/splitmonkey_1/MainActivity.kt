@@ -20,6 +20,9 @@ import com.example.splitmonkey_1.User
 import com.google.firebase.auth.FirebaseAuth
 import kotlinx.coroutines.launch
 class MainActivity : AppCompatActivity() {
+    private lateinit var auth: FirebaseAuth
+
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -28,6 +31,17 @@ class MainActivity : AppCompatActivity() {
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
             insets
+        }
+
+        auth = FirebaseAuth.getInstance()
+        val currentUser = auth.currentUser
+        if (currentUser != null) {
+            loadUserData(currentUser.uid)
+        } else {
+            // Optional: send back to LoginActivity if no user is signed in
+            startActivity(Intent(this, LoginActivity::class.java))
+            finish()
+            return
         }
 
 
@@ -94,28 +108,26 @@ class MainActivity : AppCompatActivity() {
     } */
     }
 
-    /** REFERS to FirestoreClass
-     * Load user data from Firestore and populate the UI.
-     *
-     * @param userId The unique ID of the user whose data is being loaded.
-     */
-    private val firestoreClass = FirestoreClass() // Firestore interaction helper class
+        private val firestoreClass = FirestoreClass() // Firestore interaction helper class
 
-    private fun loadUserData(userId: String) {
-        lifecycleScope.launch {
-            try {
-                // Fetch user data from Firestore
-                val data = firestoreClass.loadUserData(userId)
-                if (data != null) {
-                    val user = User.fromMap(data) // Convert Firestore data into a User object
-                } else {
-                    Toast.makeText(this@MainActivity, "No user data found.", Toast.LENGTH_SHORT).show()
+        private fun loadUserData(userId: String) {
+            lifecycleScope.launch {
+                try {
+                    // Fetch user data from Firestore
+                    val data = firestoreClass.loadUserData(userId)
+                    if (data != null) {
+                        val user = User.fromMap(data) // Convert Firestore data into a User object
+                    } else {
+                        Toast.makeText(this@MainActivity, "No user data found.", Toast.LENGTH_SHORT).show()
+                    }
+                } catch (e: Exception) {
+                    Toast.makeText(this@MainActivity, "Failed to load user data: ${e.message}", Toast.LENGTH_SHORT).show()
                 }
-            } catch (e: Exception) {
-                Toast.makeText(this@MainActivity, "Failed to load user data: ${e.message}", Toast.LENGTH_SHORT).show()
             }
-        }
+
+
     }
+
 
 
 }

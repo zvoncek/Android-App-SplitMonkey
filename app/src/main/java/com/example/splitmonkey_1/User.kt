@@ -7,16 +7,8 @@ package com.example.splitmonkey_1
  * This class is used to map user data to/from Firestore documents. It includes fields for common
  * user attributes like name, email, phone number, and additional data such as address, interests,
  * and profile picture URL.
- *
- * @param id The unique ID of the user, typically corresponding to the Firebase Authentication user ID.
- * @param name The user's full name.
- * @param email The user's email address.
- * @param phoneNumber The user's phone number.
- * @param dateOfBirth The user's date of birth in "YYYY-MM-DD" format.
- * @param address A map representing the user's address, e.g., {"city": "New York", "street": "5th Ave", "postcode": "10001"}.
- * @param interests A list of the user's interests.
- * @param profilePictureUrl A URL pointing to the user's profile picture.
  */
+
 data class User(
     val id: String = "",
     val name: String? = null,
