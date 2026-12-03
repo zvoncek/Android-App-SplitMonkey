@@ -5,6 +5,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.util.Log
 import android.widget.Button
+import android.widget.EditText
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
@@ -36,6 +37,7 @@ class MainActivity : AppCompatActivity() {
         auth = FirebaseAuth.getInstance()
         val currentUser = auth.currentUser
         if (currentUser != null) {
+
             loadUserData(currentUser.uid)
         } else {
             // Optional: send back to LoginActivity if no user is signed in
@@ -44,86 +46,99 @@ class MainActivity : AppCompatActivity() {
             return
         }
 
+        /*
+        val payer = currentUser.displayName   //curent user
+        val exp_title = findViewById<EditText>(R.id.expenseInput).toString()
+        val amount = findViewById<EditText>(R.id.moneyInput).toString()
+        */
 
 
         findViewById<Button>(R.id.confirmBtn).setOnClickListener {
+
+            val expense = readAndValidateExpense() ?: return@setOnClickListener
+            (payer, exp_title, amount) = expense
             val secondAct = Intent(this, SecondActivity::class.java)
-            //val expenseInput = readAndValidateExpense() ?: return@setOnClickListener
 
+            //Display inputs in the next activity
+            secondAct.putExtra(Keys.EXTRA_PAYER, payer) //PASSING DATA to the next activity
+            secondAct.putExtra(Keys.EXTRA_TITLE, exp_title)
+            secondAct.putExtra(Keys.EXTRA_AMOUNT, amount)
+            startActivity(secondAct)
 
-            //secondAct.putExtra("money_amount", money)
-            //secondAct.putExtra("title_expense", expense)
 
             startActivity(secondAct)
             finish()
 
         }
 
-        findViewById<Button>(R.id.nextBtn).setOnClickListener {
-            val secondAct = Intent(this, SecondActivity::class.java)
-            startActivity(secondAct)
-            finish()
-        }
 
-
-        /*
-    private fun readAndValidateExpense(): Expense? {
-                        //(title, amount, method)
-        val expenseTitleEdit = findViewById<TextView>(R.id.expenseInput)
-        val moneyEdit = findViewById<TextView>(R.id.moneyInput)
-
-
-
-        val expenseTitleText = expenseTitleEdit.text.toString()
-        if(expenseTitleEdit == null || expenseTitleText.length > 200) {//Think about the value
-            //only non string value can be null
-            Toast.makeText(
-                this,
-                R.string.errorExpense,
-                Toast.LENGTH_LONG  //later implement as text field?
-            ).show()
-            //expenseTitleText.requestFocus() //cursor on the mistake
-            return null
-        }
-
-
-        val moneyText = moneyEdit.text.toString()
-            .trim() //remove spaces before and after
-            .replace(',', '.')
-        val moneyNumber = moneyText.toDoubleOrNull()
-        if (moneyEdit == null || !(moneyNumber?.isFinite()) || moneyNumber? <= 0.0) {
-            Toast.makeText(
-                this,
-                R.string.errorAmount,
-                Toast.LENGTH_LONG  //later implement as text field?
-            ).show()
-            //moneyText.requestFocus() //cursor on the mistake
-            return null
-        }
-
-
-
-        return Expense(expenseTitleText, moneyNumber, )
-
-    } */
     }
 
-        private val firestoreClass = FirestoreClass() // Firestore interaction helper class
 
-        private fun loadUserData(userId: String) {
-            lifecycleScope.launch {
-                try {
-                    // Fetch user data from Firestore
-                    val data = firestoreClass.loadUserData(userId)
-                    if (data != null) {
-                        val user = User.fromMap(data) // Convert Firestore data into a User object
-                    } else {
-                        Toast.makeText(this@MainActivity, "No user data found.", Toast.LENGTH_SHORT).show()
-                    }
-                } catch (e: Exception) {
-                    Toast.makeText(this@MainActivity, "Failed to load user data: ${e.message}", Toast.LENGTH_SHORT).show()
-                }
+
+
+        private fun readAndValidateExpense(): Expense? {
+            //(title, amount, method)
+            val expenseTitleEdit = findViewById<TextView>(R.id.expenseInput)
+            val moneyEdit = findViewById<TextView>(R.id.moneyInput)
+
+
+            val expenseTitleText = expenseTitleEdit.text.toString()
+            if (expenseTitleEdit == null || expenseTitleText.length > 200) {//Think about the value
+                //only non string value can be null
+                Toast.makeText(
+                    this,
+                    R.string.errorExpense,
+                    Toast.LENGTH_LONG  //later implement as text field?
+                ).show()
+                //expenseTitleText.requestFocus() //cursor on the mistake
+                return null
             }
+
+
+            val moneyText = moneyEdit.text.toString()
+                .trim() //remove spaces before and after
+                .replace(',', '.')
+            val moneyNumber = moneyText.toDoubleOrNull()
+            if (moneyNumber == null || !moneyNumber.isFinite() || moneyNumber <= 0.0) {
+                Toast.makeText(
+                    this,
+                    R.string.errorAmount,
+                    Toast.LENGTH_LONG  //later implement as text field?
+                ).show()
+                //moneyText.requestFocus() //cursor on the mistake
+                return null
+            }
+            val payerText = currentUser.displayName
+
+            return Expense(payerText,expenseTitleText, moneyNumber,)
+        }
+
+
+
+
+    private val firestoreClass = FirestoreClass() // Firestore interaction helper class
+    private fun loadUserData(userId: String) {
+        lifecycleScope.launch {
+            try {
+                // Fetch user data from Firestore
+                val data = firestoreClass.loadUserData(userId)
+
+                val username = data?.get("name") as? String
+                if (data != null) {
+                    val user = User.fromMap(data) // Convert Firestore data into a User object
+                } else {
+                    Toast.makeText(this@MainActivity, "No user data found.", Toast.LENGTH_SHORT)
+                        .show()
+                }
+            } catch (e: Exception) {
+                Toast.makeText(
+                    this@MainActivity,
+                    "Failed to load user data: ${e.message}",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+        }
 
 
     }

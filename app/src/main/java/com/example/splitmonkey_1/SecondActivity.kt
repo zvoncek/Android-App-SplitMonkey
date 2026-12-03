@@ -18,9 +18,17 @@ class SecondActivity : AppCompatActivity() {
             insets
         }
 
-        val oneExpense = findViewById<TextView>(R.id.oneExpense)
-        val person = intent.extras?.getString("account_person")
-        val title = intent.extras?.getString("title_expense")
-        oneExpense.text = title
+        val payerTV = findViewById<TextView>(R.id.payer)
+        val expenseTV = findViewById<TextView>(R.id.expenseTitle)
+        val amountTV = findViewById<TextView>(R.id.amount)
+
+        val payer = intent.getStringExtra(Keys.EXTRA_PAYER).orEmpty()
+        val expense = intent.getStringExtra(Keys.EXTRA_TITLE).orEmpty()
+        val amount = intent.getDoubleExtra(Keys.EXTRA_AMOUNT, 0.0)
+
+
+        //payer = username
+
+
     }
 }

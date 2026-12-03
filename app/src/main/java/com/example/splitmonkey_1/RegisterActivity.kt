@@ -101,18 +101,23 @@ class RegisterActivity : AppCompatActivity() {
                             email = email,
                             dateOfBirth = dateOfBirth
                         )
+
+
                         lifecycleScope.launch {
                             try {   //CREATE INSTANCE OF FIRESTORE CLASS
                                     //Creates collection and map
                                 val firestoreClass = FirestoreClass()
                                 firestoreClass.registerOrUpdateUser(user)
                                 Toast.makeText(this@RegisterActivity, "Data saved successfully!", Toast.LENGTH_SHORT).show()
+
+                                auth.signOut()
+                                val intent = Intent(this@RegisterActivity, LoginActivity::class.java)
+                                startActivity(intent)
+                                finish()
                             } catch (e: Exception) {
                                 Toast.makeText(this@RegisterActivity, "Failed to save data: ${e.message}", Toast.LENGTH_SHORT).show()
                             }
                         }
-                        auth.signOut()
-                        finish()
 
                         Handler(Looper.getMainLooper()).postDelayed({
                             if (!isFinishing && !isDestroyed) {
