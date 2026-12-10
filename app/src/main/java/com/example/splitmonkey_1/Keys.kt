@@ -6,4 +6,5 @@ object Keys {
     const val EXTRA_AMOUNT = "extra_amount"
     const val EXTRA_METHOD = "extra_method"
     const val EXTRA_CURRENCY = "extra_currency"
+    const val EXTRA_EXPENSE_ID = "extra_expense_id"
 }

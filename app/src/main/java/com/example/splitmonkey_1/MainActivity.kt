@@ -15,6 +15,7 @@ import com.google.firebase.auth.FirebaseAuth
 import kotlinx.coroutines.launch
 
 
+
 class MainActivity : AppCompatActivity() {
     private lateinit var auth: FirebaseAuth
 
@@ -51,17 +52,18 @@ class MainActivity : AppCompatActivity() {
         findViewById<Button>(R.id.confirmBtn).setOnClickListener {
 
             val expense = readAndValidateExpense() ?: return@setOnClickListener
-            val (exp_title, amount, method) = expense
+            val (exp_id, exp_title, amount, method) = expense
             val secondAct = Intent(this, SecondActivity::class.java)
 
             val currencySel = "€"
-            val expenseId =
+            val expenseId = exp_id
 
             //Display inputs in the next activity
             secondAct.putExtra(Keys.EXTRA_METHOD, method.name) //PASSING DATA to the next activity
             secondAct.putExtra(Keys.EXTRA_TITLE, exp_title)
             secondAct.putExtra(Keys.EXTRA_AMOUNT, amount)
             secondAct.putExtra(Keys.EXTRA_CURRENCY, currencySel)
+            secondAct.putExtra(Keys.EXTRA_EXPENSE_ID, expense.id)
 
             startActivity(secondAct)
             finish()
@@ -78,6 +80,13 @@ class MainActivity : AppCompatActivity() {
             //(title, amount, method)
             val expenseTitleEdit = findViewById<TextView>(R.id.expenseInput)
             val moneyEdit = findViewById<TextView>(R.id.moneyInput)
+
+            val uid = FirebaseAuth.getInstance().currentUser?.uid.orEmpty()
+            val expenseId = if (uid.isNotBlank()) {
+                firestoreClass.generateExpenseId(uid)
+            } else {
+                java.util.UUID.randomUUID().toString()
+            }
 
 
             val expenseTitleText = expenseTitleEdit.text.toString()
@@ -108,7 +117,7 @@ class MainActivity : AppCompatActivity() {
             }
 
 
-            return Expense(expenseTitleText, moneyNumber, SplitMethod.SPLIT_EQUALLY)
+            return Expense(expenseId,expenseTitleText, moneyNumber, SplitMethod.SPLIT_EQUALLY)
         }
 
 
@@ -141,6 +150,20 @@ class MainActivity : AppCompatActivity() {
         }
 
 
+    }
+
+    private fun saveExpenseRecord() {
+        val expense = readAndValidateExpense() ?: return
+        val uid = auth.currentUser?.uid ?: return
+        lifecycleScope.launch {
+            try {
+                firestoreClass.saveExpense(uid, expense)
+                Toast.makeText(this@MainActivity, "Expense saved.", Toast.LENGTH_SHORT).show()
+            } catch (e: Exception) {
+                Log.e("MainActivity", "Failed to save expense", e)
+                Toast.makeText(this@MainActivity, "Save failed.", Toast.LENGTH_SHORT).show()
+            }
+        }
     }
 
 

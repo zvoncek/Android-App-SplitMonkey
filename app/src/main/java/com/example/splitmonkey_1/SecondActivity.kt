@@ -1,6 +1,7 @@
 package com.example.splitmonkey_1
 
 import android.os.Bundle
+import android.util.Log
 import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
@@ -29,10 +30,14 @@ class SecondActivity : AppCompatActivity() {
         val amount = intent.getDoubleExtra(Keys.EXTRA_AMOUNT, 0.0)
         val currency = intent.getStringExtra(Keys.EXTRA_CURRENCY).orEmpty()
         val method = intent.getStringExtra(Keys.EXTRA_METHOD).orEmpty()
+
+        val expenseId = intent.getStringExtra(Keys.EXTRA_EXPENSE_ID).orEmpty()
+        Log.d("SecondActivity", "Tracked expense in firebase: $expenseId")
         payerTV.text = payer.toString()
         expenseTV.text = expense.toString()
         amountTV.text = amount.toString() + " " +currency.toString()
         methodTV.text = method.toString()
+
 
 
     }
@@ -43,4 +48,6 @@ class SecondActivity : AppCompatActivity() {
         val displayName = payer.ifBlank { "Guest" }
         findViewById<TextView>(R.id.payer)?.text = displayName
     }
+
+
 }
