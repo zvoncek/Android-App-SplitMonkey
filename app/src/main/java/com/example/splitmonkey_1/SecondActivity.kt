@@ -21,14 +21,26 @@ class SecondActivity : AppCompatActivity() {
         val payerTV = findViewById<TextView>(R.id.payer)
         val expenseTV = findViewById<TextView>(R.id.expenseTitle)
         val amountTV = findViewById<TextView>(R.id.amount)
+        val methodTV = findViewById<TextView>(R.id.splitMethod)
 
         val payer = intent.getStringExtra(Keys.EXTRA_PAYER).orEmpty()
+        populateUI(payer)
         val expense = intent.getStringExtra(Keys.EXTRA_TITLE).orEmpty()
         val amount = intent.getDoubleExtra(Keys.EXTRA_AMOUNT, 0.0)
+        val currency = intent.getStringExtra(Keys.EXTRA_CURRENCY).orEmpty()
+        val method = intent.getStringExtra(Keys.EXTRA_METHOD).orEmpty()
+        payerTV.text = payer.toString()
+        expenseTV.text = expense.toString()
+        amountTV.text = amount.toString() + " " +currency.toString()
+        methodTV.text = method.toString()
 
 
-        //payer = username
+    }
 
-
+    //Username from Firestore collected in MainActivity
+    //this function only operates with the Keys.
+    private fun populateUI(payer: String) {
+        val displayName = payer.ifBlank { "Guest" }
+        findViewById<TextView>(R.id.payer)?.text = displayName
     }
 }

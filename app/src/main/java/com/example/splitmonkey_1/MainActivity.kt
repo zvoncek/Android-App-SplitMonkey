@@ -1,25 +1,20 @@
 package com.example.splitmonkey_1
 
 import android.content.Intent
-import android.net.Uri
 import android.os.Bundle
 import android.util.Log
 import android.widget.Button
-import android.widget.EditText
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-
-import com.google.firebase.Firebase
-import com.google.firebase.firestore.firestore
 import androidx.lifecycle.lifecycleScope
-import com.example.splitmonkey_1.FirestoreClass
-import com.example.splitmonkey_1.User
 import com.google.firebase.auth.FirebaseAuth
 import kotlinx.coroutines.launch
+
+
 class MainActivity : AppCompatActivity() {
     private lateinit var auth: FirebaseAuth
 
@@ -39,6 +34,8 @@ class MainActivity : AppCompatActivity() {
         if (currentUser != null) {
 
             loadUserData(currentUser.uid)
+            val name = currentUser.getDisplayName();
+            Log.d("MainActivity", "User name: $name")
         } else {
             // Optional: send back to LoginActivity if no user is signed in
             startActivity(Intent(this, LoginActivity::class.java))
@@ -46,25 +43,25 @@ class MainActivity : AppCompatActivity() {
             return
         }
 
-        /*
-        val payer = currentUser.displayName   //curent user
-        val exp_title = findViewById<EditText>(R.id.expenseInput).toString()
-        val amount = findViewById<EditText>(R.id.moneyInput).toString()
-        */
+
+
+
 
 
         findViewById<Button>(R.id.confirmBtn).setOnClickListener {
 
             val expense = readAndValidateExpense() ?: return@setOnClickListener
-            (payer, exp_title, amount) = expense
+            val (exp_title, amount, method) = expense
             val secondAct = Intent(this, SecondActivity::class.java)
 
+            val currencySel = "€"
+            val expenseId =
+
             //Display inputs in the next activity
-            secondAct.putExtra(Keys.EXTRA_PAYER, payer) //PASSING DATA to the next activity
+            secondAct.putExtra(Keys.EXTRA_METHOD, method.name) //PASSING DATA to the next activity
             secondAct.putExtra(Keys.EXTRA_TITLE, exp_title)
             secondAct.putExtra(Keys.EXTRA_AMOUNT, amount)
-            startActivity(secondAct)
-
+            secondAct.putExtra(Keys.EXTRA_CURRENCY, currencySel)
 
             startActivity(secondAct)
             finish()
@@ -109,24 +106,27 @@ class MainActivity : AppCompatActivity() {
                 //moneyText.requestFocus() //cursor on the mistake
                 return null
             }
-            val payerText = currentUser.displayName
 
-            return Expense(payerText,expenseTitleText, moneyNumber,)
+
+            return Expense(expenseTitleText, moneyNumber, SplitMethod.SPLIT_EQUALLY)
         }
 
 
 
 
     private val firestoreClass = FirestoreClass() // Firestore interaction helper class
+    private var currentUsername: String = ""
     private fun loadUserData(userId: String) {
         lifecycleScope.launch {
             try {
                 // Fetch user data from Firestore
                 val data = firestoreClass.loadUserData(userId)
-
-                val username = data?.get("name") as? String
                 if (data != null) {
                     val user = User.fromMap(data) // Convert Firestore data into a User object
+                    val firestoreUsername = user.name?.takeIf { it.isNotBlank() } ?: "Guest"
+                    currentUsername = firestoreUsername
+                    Log.d("MainActivity", "Firestore user name: $currentUsername")
+                    //populateUI(user)
                 } else {
                     Toast.makeText(this@MainActivity, "No user data found.", Toast.LENGTH_SHORT)
                         .show()
@@ -142,6 +142,9 @@ class MainActivity : AppCompatActivity() {
 
 
     }
+
+
+
 
 
 
