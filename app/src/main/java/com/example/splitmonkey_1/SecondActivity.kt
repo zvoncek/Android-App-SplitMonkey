@@ -24,17 +24,11 @@ class SecondActivity : AppCompatActivity() {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
             insets
         }
-        loadExpenses()
 
-        //Initialize TextView fields
-        //they live inside expense_item.xml
-        val payerTV = findViewById<TextView>(R.id.payer)
-        val expenseTV = findViewById<TextView>(R.id.expenseTitle)
-        val amountTV = findViewById<TextView>(R.id.amount)
-        val methodTV = findViewById<TextView>(R.id.splitMethod)
+        //TVs live inside expense_item.xml
 
         //define values of fields <- passed from MainActivity into Keys
-        val payer = intent.getStringExtra(Keys.EXTRA_PAYER).orEmpty()
+       // val payer = intent.getStringExtra(Keys.EXTRA_PAYER).orEmpty()
         val expense = intent.getStringExtra(Keys.EXTRA_TITLE).orEmpty()
         val amount = intent.getDoubleExtra(Keys.EXTRA_AMOUNT, 0.0)
         val currency = intent.getStringExtra(Keys.EXTRA_CURRENCY).orEmpty()
@@ -45,19 +39,17 @@ class SecondActivity : AppCompatActivity() {
         val clearButton = findViewById<Button>(R.id.clearButton)
 
         Log.d("SecondActivity", "Tracked expense in firebase: $expenseId")
-        payerTV.text = payer.toString()
-        expenseTV.text = expense.toString()
-        amountTV.text = amount.toString() + " " + currency.toString()
-        methodTV.text = method.toString()
+        loadExpenses()
 
 
-        val adapter = ExpenseAdapter(
+        this.adapter = ExpenseAdapter(      //to not shadow adapter inside on create
             expensesList = expenses,
             onItemClick = { expense: Expense ->
                 val intent = Intent(this, MainActivity::class.java).apply {
                     putExtra(Keys.EXTRA_TITLE, expense.title)
                     putExtra(Keys.EXTRA_AMOUNT, expense.amount)
                     putExtra(Keys.EXTRA_METHOD, expense.method.name)
+                    putExtra(Keys.EXTRA_EXPENSE_ID, expense.id)
                 }
                 startActivity(intent)
                 finish()
