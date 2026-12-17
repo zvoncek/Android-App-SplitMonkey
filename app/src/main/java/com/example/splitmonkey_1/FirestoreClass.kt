@@ -94,9 +94,9 @@ class FirestoreClass {
         db.collection("users").document(userId)
             .collection("expenses").document(expenseId)
 
-    suspend fun saveExpense(userId: String, data: Expense) {
-        db.collection("users").document(userId)
-            .set(data, SetOptions.merge()).await()
+    suspend fun saveExpense(userId: String, expenseId: String, expense: Expense) {
+        expenseDoc(userId, expenseId)
+            .set(expense, SetOptions.merge()).await()  //merges if this expense already exists
     }
     suspend fun loadExpense(userId: String, expenseId: String): Map<String, Any>? {
         val snapshot = expenseDoc(userId, expenseId).get().await()

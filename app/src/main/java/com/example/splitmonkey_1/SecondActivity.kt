@@ -1,5 +1,6 @@
 package com.example.splitmonkey_1
 
+import android.content.Intent
 import android.os.Bundle
 import android.util.Log
 import android.widget.TextView
@@ -7,6 +8,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import com.google.android.material.card.MaterialCardView
 
 class SecondActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -37,6 +39,17 @@ class SecondActivity : AppCompatActivity() {
         expenseTV.text = expense.toString()
         amountTV.text = amount.toString() + " " +currency.toString()
         methodTV.text = method.toString()
+
+        findViewById<MaterialCardView>(R.id.expenseCard).setOnClickListener {
+            val mainAct = Intent(this, MainActivity::class.java)
+            mainAct.apply{
+                putExtra(Keys.EXTRA_TITLE, expense)
+                putExtra(Keys.EXTRA_AMOUNT, amount)
+                putExtra(Keys.EXTRA_METHOD, method)
+            }
+            startActivity(mainAct)
+            finish()
+        }
 
 
 
