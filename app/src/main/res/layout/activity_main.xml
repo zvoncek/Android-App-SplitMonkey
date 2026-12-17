@@ -53,12 +53,11 @@
             android:layout_height="wrap_content"
             android:text="CONFIRM" />
 
-        <Button
-            android:id="@+id/nextBtn"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="400dp"
-            android:text="CONFIRM - cheating" />
+        <TextView
+            android:id="@+id/usernameText"
+            android:layout_width="match_parent"
+            android:layout_height="35dp" />
+
     </LinearLayout>
 </ScrollView>
 

@@ -27,7 +27,13 @@
             android:id="@+id/nameInput"
             android:layout_width="match_parent"
             android:layout_height="48dp"
-            android:hint="Account name" />
+            android:hint="Username - please use your name" />
+
+        <EditText
+            android:id="@+id/dateInput"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Date of birth" />
 
         <EditText
             android:id="@+id/emailInput"

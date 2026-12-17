@@ -18,11 +18,14 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import com.google.firebase.auth.FirebaseAuth
-import com.google.firebase.firestore.auth.User
 
-//import com.google.firebase.Firebase
-//import com.google.firebase.auth.auth
+import androidx.lifecycle.lifecycleScope
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.FirebaseUser
+import com.example.splitmonkey_1.FirestoreClass
+import com.example.splitmonkey_1.User
+import kotlinx.coroutines.launch
+
 
 class RegisterActivity : AppCompatActivity() {
     private lateinit var auth: FirebaseAuth
@@ -48,12 +51,13 @@ class RegisterActivity : AppCompatActivity() {
 
         val editTextUsername = findViewById<EditText>(R.id.nameInput)
         val editTextEmail = findViewById<EditText>(R.id.emailInput) //both in register and login
+        val editTextDate = findViewById<EditText>(R.id.dateInput)
         val editTextPassword = findViewById<EditText>(R.id.passwordInput)
         val checkbox = findViewById<CheckBox>(R.id.passwordShow)
         setupPasswordToggle(checkbox, editTextPassword)
-                //REQUIREMENTS
-                //6-30 characters
-                //uppercase, lowercase and a number
+        //REQUIREMENTS
+        //6-30 characters
+        //uppercase, lowercase and a number
 
         val registerBtn = findViewById<Button>(R.id.registerBtn)
         val progress = findViewById<ProgressBar>(R.id.progressBar)
@@ -61,38 +65,59 @@ class RegisterActivity : AppCompatActivity() {
 
         registerBtn.setOnClickListener {
             progress.visibility = View.VISIBLE
-            val username = editTextUsername.text.toString()
+            val name = editTextUsername.text.toString()
             val email = editTextEmail.text.toString()
+            val dateOfBirth = editTextDate.text.toString()
             val password = editTextPassword.text.toString()
 
 
-            if(TextUtils.isEmpty(email)){
+            if (TextUtils.isEmpty(email)) {
                 Toast.makeText(this, "Enter email!", Toast.LENGTH_SHORT).show()
             }
-            if(TextUtils.isEmpty(password)){
+            if (TextUtils.isEmpty(password)) {
                 Toast.makeText(this, "Enter password!", Toast.LENGTH_SHORT).show()
             }
 
-        //Code from Firebase Authenticator
-            auth.createUserWithEmailAndPassword(email, password)  //Method checks password REQUIREMENTS
+            //Code from Firebase Authenticator
+            auth.createUserWithEmailAndPassword(
+                email,
+                password
+            )  //Method checks password REQUIREMENTS
                 .addOnCompleteListener(this) { task ->
                     if (task.isSuccessful) {
                         progress.visibility = View.GONE
-                        // Sign in success, update UI with the signed-in user's information
-                        Log.d(TAG, "createUserWithEmail:success")
-                        Toast.makeText(this, "Registering successful!", Toast.LENGTH_SHORT).show()
-                        val user1 = auth.currentUser //doesn't store in the cloud
+                        val firebaseUser: FirebaseUser = task.result!!.user!!
+                        val currentUser = auth.currentUser //doesn't store in the cloud
+                        Toast.makeText(
+                            this,
+                            "You are registered successfully.",
+                            Toast.LENGTH_LONG
+                        ).show()
 
                         //Connect username and other data to firebase
                         val user = User(    //User class
-                            id_FS = username.uid,
-                            name_FS = name,
-                            email_FS = email,
-                            dateOfBirth_FS = dateOfBirth
-
+                            id = firebaseUser.uid,
+                            name = name,
+                            email = email,
+                            dateOfBirth = dateOfBirth
                         )
 
 
+                        lifecycleScope.launch {
+                            try {   //CREATE INSTANCE OF FIRESTORE CLASS
+                                    //Creates collection and map
+                                val firestoreClass = FirestoreClass()
+                                firestoreClass.registerOrUpdateUser(user)
+                                Toast.makeText(this@RegisterActivity, "Data saved successfully!", Toast.LENGTH_SHORT).show()
+
+                                auth.signOut()
+                                val intent = Intent(this@RegisterActivity, LoginActivity::class.java)
+                                startActivity(intent)
+                                finish()
+                            } catch (e: Exception) {
+                                Toast.makeText(this@RegisterActivity, "Failed to save data: ${e.message}", Toast.LENGTH_SHORT).show()
+                            }
+                        }
 
                         Handler(Looper.getMainLooper()).postDelayed({
                             if (!isFinishing && !isDestroyed) {
@@ -122,3 +147,4 @@ class RegisterActivity : AppCompatActivity() {
         }
     }
 }
+

@@ -3,6 +3,7 @@ package com.example.splitmonkey_1
 
 import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.tasks.await
+import com.google.firebase.firestore.SetOptions
 
 /**
  * A class that handles Firestore operations using Kotlin coroutines.
@@ -77,4 +78,33 @@ class FirestoreClass {
             throw Exception("Error updating user data: ${e.message}")
         }
     }
+
+    //For EXPENSE collection
+    private val db = FirebaseFirestore.getInstance()
+    fun generateExpenseId(userId: String): String {
+        return db.collection("users")
+            .document(userId)
+            .collection("expenses")
+            .document()
+            .id
+    }
+
+    //Enables updating expenses
+    private fun expenseDoc(userId: String, expenseId: String) =
+        db.collection("users").document(userId)
+            .collection("expenses").document(expenseId)
+
+    suspend fun saveExpense(userId: String, expenseId: String, expense: Expense) {
+        expenseDoc(userId, expenseId)
+            .set(expense, SetOptions.merge()).await()  //merges if this expense already exists
+    }
+    suspend fun loadExpense(userId: String, expenseId: String): Map<String, Any>? {
+        val snapshot = expenseDoc(userId, expenseId).get().await()
+        return snapshot.data
+    }
+
+    suspend fun updateExpense(userId: String, expenseId: String, changes: Map<String, Any>) {
+        expenseDoc(userId, expenseId).update(changes).await()
+    }
+
 }
