@@ -64,7 +64,7 @@ class MainActivity : AppCompatActivity() {
             secondAct.putExtra(Keys.EXTRA_AMOUNT, amount)
             secondAct.putExtra(Keys.EXTRA_CURRENCY, currencySel)
             secondAct.putExtra(Keys.EXTRA_EXPENSE_ID, expense.id)
-            saveExpenseRecord()
+            saveExpenseRecord(expense)
 
             startActivity(secondAct)
             finish()
@@ -154,13 +154,12 @@ class MainActivity : AppCompatActivity() {
     }
 
     //Activity's function: reads and validates input data
-    private fun saveExpenseRecord() {
-        val expense = readAndValidateExpense() ?: return
+    private fun saveExpenseRecord(expense: Expense) {
         val uid = auth.currentUser?.uid ?: return
         val expenseId = firestoreClass.generateExpenseId(uid)
         lifecycleScope.launch {
             try {
-                firestoreClass.saveExpense(uid, expenseId, expense) //function from FirestoreClass
+                firestoreClass.saveExpense(uid, expense.id, expense) //function from FirestoreClass
                 Toast.makeText(this@MainActivity, "Expense saved.", Toast.LENGTH_SHORT).show()
             } catch (e: Exception) {
                 Log.e("MainActivity", "Failed to save expense", e)

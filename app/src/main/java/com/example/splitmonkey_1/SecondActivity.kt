@@ -3,17 +3,27 @@ package com.example.splitmonkey_1
 import android.content.Intent
 import android.os.Bundle
 import android.util.Log
+import android.view.View
 import android.widget.Button
 import android.widget.TextView
+import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.card.MaterialCardView
+import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 
 class SecondActivity : AppCompatActivity() {
-    private lateinit var adapter: ExpenseAdapter //used inside OnCreate and loadExpenses
+
+    private lateinit var countText: TextView
+    private lateinit var emptyText: TextView
+    private lateinit var clearButton: Button
+    private lateinit var adapter: ExpenseAdapter
+    val expenses = mutableListOf<Expense>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -25,59 +35,54 @@ class SecondActivity : AppCompatActivity() {
             insets
         }
 
-        //TVs live inside expense_item.xml
+        countText = findViewById(R.id.countText)
+        emptyText = findViewById(R.id.emptyText)
+        clearButton = findViewById(R.id.clearButton)
+        val recyclerView = findViewById<RecyclerView>(R.id.recyclerView)
+        recyclerView.layoutManager = LinearLayoutManager(this)
 
-        //define values of fields <- passed from MainActivity into Keys
-       // val payer = intent.getStringExtra(Keys.EXTRA_PAYER).orEmpty()
-        val expense = intent.getStringExtra(Keys.EXTRA_TITLE).orEmpty()
-        val amount = intent.getDoubleExtra(Keys.EXTRA_AMOUNT, 0.0)
-        val currency = intent.getStringExtra(Keys.EXTRA_CURRENCY).orEmpty()
-        val method = intent.getStringExtra(Keys.EXTRA_METHOD).orEmpty()
-        val expenseId = intent.getStringExtra(Keys.EXTRA_EXPENSE_ID).orEmpty()
-
-        val countText = findViewById<TextView>(R.id.countText)
-        val clearButton = findViewById<Button>(R.id.clearButton)
-
-        Log.d("SecondActivity", "Tracked expense in firebase: $expenseId")
-        loadExpenses()
-
-
-        this.adapter = ExpenseAdapter(      //to not shadow adapter inside on create
+        adapter = ExpenseAdapter(
             expensesList = expenses,
             onItemClick = { expense: Expense ->
                 val intent = Intent(this, MainActivity::class.java).apply {
+                    putExtra(Keys.EXTRA_EXPENSE_ID, expense.id)
                     putExtra(Keys.EXTRA_TITLE, expense.title)
                     putExtra(Keys.EXTRA_AMOUNT, expense.amount)
+                    //putExtra(Keys.EXTRA_CURRENCY, expense.currency)
                     putExtra(Keys.EXTRA_METHOD, expense.method.name)
-                    putExtra(Keys.EXTRA_EXPENSE_ID, expense.id)
                 }
                 startActivity(intent)
                 finish()
             },
             onListChanged = { count ->
-                countText.text = "Total: $count"
-               // clearButton.visibility = if (count == 0) View.VISIBLE else View.GONE
+                updateListInformation(count)
             }
         )
+        recyclerView.adapter = adapter
+        updateListInformation(adapter.itemCount)
+        //TVs live inside expense_item.xml
 
-        /*findViewById<MaterialCardView>(R.id.expenseCard).setOnClickListener {
-            val mainAct = Intent(this, MainActivity::class.java)
-            mainAct.apply{
-                putExtra(Keys.EXTRA_TITLE, expense)
-                putExtra(Keys.EXTRA_AMOUNT, amount)
-                putExtra(Keys.EXTRA_METHOD, method)
-            }
-            startActivity(mainAct)
-            finish()
-        } */
+        loadExpenses()
+
+
     }
 
-    val expenses = mutableListOf<Expense>()
     private fun loadExpenses() {    //loads all expenses from Firestore
         val db = FirebaseFirestore.getInstance()
+        val uid = FirebaseAuth.getInstance().currentUser?.uid
 
-        db.collection("expenses")
-            .get()
+        if (uid == null) {
+            Log.e("ExpensesActivity", "User not authenticated")
+            Toast.makeText(this, "Please sign in to view expenses", Toast.LENGTH_SHORT).show()
+            startActivity(Intent(this, LoginActivity::class.java))
+            finish()
+            return
+        }
+
+        val query = db.collection("users").document(uid).collection("expenses")
+
+
+            query.get()
             .addOnSuccessListener { snapshot ->
                 expenses.clear() // Clears old items before refilling
                 for (doc in snapshot.documents) {
@@ -91,6 +96,19 @@ class SecondActivity : AppCompatActivity() {
             .addOnFailureListener { exception ->
                 Log.e("ExpensesActivity", "Failed to load expenses", exception)
             }
+    }
+
+    private fun updateListInformation(count: Int) {
+
+        countText.text = "Patients: $count"
+
+        if (count == 0) {
+            emptyText.visibility = View.VISIBLE
+            clearButton.isEnabled = false
+        } else {
+            emptyText.visibility = View.GONE
+            clearButton.isEnabled = true
+        }
     }
 
 
