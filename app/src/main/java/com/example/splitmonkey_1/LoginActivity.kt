@@ -18,6 +18,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.google.firebase.Firebase
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.BuildConfig
 import com.google.firebase.firestore.firestore
 
 class LoginActivity : AppCompatActivity() {
@@ -37,24 +38,40 @@ class LoginActivity : AppCompatActivity() {
 
 
 
+
         val editTextEmail = findViewById<EditText>(R.id.emailInput) //both in register and login
         val editTextPassword = findViewById<EditText>(R.id.passwordInput)
         val progress = findViewById<ProgressBar>(R.id.progressBar)
         val checkbox = findViewById<CheckBox>(R.id.passwordShowMe)
         setupPasswordToggle(checkbox, editTextPassword)
 
+
+
+        // TODO: delete after testing phase
+        //  Automatically fill credentials when testing in Debug mode
+        if (BuildConfig.DEBUG) {
+            editTextEmail.setText("kapibara@gmail.xom")
+            editTextPassword.setText("Kapibara123")
+
+            //findViewById<TextView>(R.id.signinBtn).performClick()
+        }
+
+
+
         findViewById<TextView>(R.id.signinBtn).setOnClickListener {
 
-            progress.visibility = View.VISIBLE
             val email = editTextEmail.text.toString()
             val password = editTextPassword.text.toString()
 
             if(TextUtils.isEmpty(email)){
                 Toast.makeText(this, "Enter email!", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
             }
             if(TextUtils.isEmpty(password)){
                 Toast.makeText(this, "Enter password!", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
             }
+            progress.visibility = View.VISIBLE
 
             auth.signInWithEmailAndPassword(email, password)
                 .addOnCompleteListener(this) { task ->
