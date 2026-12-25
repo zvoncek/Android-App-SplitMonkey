@@ -8,4 +8,11 @@
 
     <string name="errorAmount">You entered an unvalid amount.</string>
     <string name="errorExpense">You have to name your expense.</string>
+
+    <string-array name="split_method_options">
+        <item>Split equally</item>
+        <item>By percentages</item>
+        <item>Custom amounts</item>
+    </string-array>
 </resources>
+

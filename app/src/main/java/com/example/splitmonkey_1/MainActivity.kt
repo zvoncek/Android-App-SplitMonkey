@@ -4,6 +4,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.util.Log
 import android.widget.Button
+import android.widget.Spinner
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
@@ -13,7 +14,8 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
 import com.google.firebase.auth.FirebaseAuth
 import kotlinx.coroutines.launch
-
+import java.math.BigDecimal
+import java.math.RoundingMode
 
 
 class MainActivity : AppCompatActivity() {
@@ -106,7 +108,15 @@ class MainActivity : AppCompatActivity() {
             val moneyText = moneyEdit.text.toString()
                 .trim() //remove spaces before and after
                 .replace(',', '.')
-            val moneyNumber = moneyText.toDoubleOrNull()
+            val moneyNumber = try {
+                BigDecimal(moneyText)   //use instead of Double to avoid rounding errors
+                    .setScale(2, RoundingMode.UNNECESSARY) //max 2 decimals
+                    .toDouble()
+            } catch (e: NumberFormatException){
+                null
+            } catch (e: ArithmeticException) {
+                null
+            }
             if (moneyNumber == null || !moneyNumber.isFinite() || moneyNumber <= 0.0) {
                 Toast.makeText(
                     this,
@@ -118,10 +128,24 @@ class MainActivity : AppCompatActivity() {
             }
 
 
-            return Expense(expenseId,expenseTitleText, moneyNumber, SplitMethod.SPLIT_EQUALLY)
+            val splitMethods = listOf(
+                SplitMethod.SPLIT_EQUALLY,
+                SplitMethod.SPLIT_PERCENTAGE,
+                SplitMethod.SPLIT_CUSTOM_AMOUNTS
+            )
+            val selectedMethod = splitMethods[
+                findViewById<Spinner>(R.id.splitMethodInput).selectedItemPosition
+            ]
+
+
+            return Expense(expenseId,expenseTitleText, moneyNumber, selectedMethod)
         }
 
-
+    //conversion for calculations
+    private fun money100(euros: Double): Long =
+        BigDecimal.valueOf(euros)
+            .movePointRight(2)
+            .longValueExact()
 
 
     private val firestoreClass = FirestoreClass() // Firestore interaction helper class
@@ -149,6 +173,7 @@ class MainActivity : AppCompatActivity() {
                 ).show()
             }
         }
+
 
 
     }

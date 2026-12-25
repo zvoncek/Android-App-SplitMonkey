@@ -11,11 +11,13 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.card.MaterialCardView
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
+import kotlinx.coroutines.launch
 
 class SecondActivity : AppCompatActivity() {
 
@@ -56,13 +58,16 @@ class SecondActivity : AppCompatActivity() {
             },
             onListChanged = { count ->
                 updateListInformation(count)
-            }
+            },
+            onDeleteClick = { expense -> deleteExpense(expense) }
+            //All  upper functions call adapter
         )
         recyclerView.adapter = adapter
         updateListInformation(adapter.itemCount)
         //TVs live inside expense_item.xml
 
         loadExpenses()
+
 
 
     }
@@ -91,6 +96,10 @@ class SecondActivity : AppCompatActivity() {
                         expenses.add(expense)
                     }
                 }
+                expenses.sortWith(  //order: time of creation
+                    compareByDescending<Expense> { it.createdAtMillis }
+                        .thenBy { it.id }
+                )
                 adapter.notifyDataSetChanged()
             }
             .addOnFailureListener { exception ->
@@ -100,7 +109,7 @@ class SecondActivity : AppCompatActivity() {
 
     private fun updateListInformation(count: Int) {
 
-        countText.text = "Patients: $count"
+        countText.text = "Number of expenses: $count"
 
         if (count == 0) {
             emptyText.visibility = View.VISIBLE
@@ -108,6 +117,24 @@ class SecondActivity : AppCompatActivity() {
         } else {
             emptyText.visibility = View.GONE
             clearButton.isEnabled = true
+        }
+    }
+
+    private fun deleteExpense(expense: Expense) {
+        val userId = FirebaseAuth.getInstance().currentUser?.uid
+        if (userId == null) {
+            Toast.makeText(this, "Please sign in to delete expenses", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        lifecycleScope.launch {
+            try {
+                FirestoreClass().deleteExpense(userId, expense.id)
+                adapter.removeExpense(expense.id)
+            } catch (e: Exception) {
+                Log.e("ExpensesActivity", "Failed to delete expense", e)
+                Toast.makeText(this@SecondActivity, "Failed to delete expense", Toast.LENGTH_SHORT).show()
+            }
         }
     }
 

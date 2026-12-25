@@ -44,8 +44,15 @@
                 android:textSize="18sp" />
         </LinearLayout>
 
+        <Spinner
+            android:id="@+id/splitMethodInput"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:entries="@array/split_method_options"
+            android:spinnerMode="dropdown"
+            android:layout_marginTop="4dp"
+            android:layout_marginBottom="4dp"/>
 
-        <!--DROP-DOWN list with Jetpack compose -->
 
         <Button
             android:id="@+id/confirmBtn"
