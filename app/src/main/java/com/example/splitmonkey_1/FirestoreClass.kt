@@ -42,40 +42,8 @@ class FirestoreClass {
     }
 
 
-
-    //For EXPENSE collection
-    fun generateExpenseId(userId: String): String {
-        return db.collection("users")
-            .document(userId)
-            .collection("expenses")
-            .document()
-            .id
-    }
-
-    private fun expenseDoc(userId: String, expenseId: String) =
-        db.collection("users").document(userId)
-            .collection("expenses").document(expenseId)
-
-    suspend fun saveExpense(userId: String, expenseId: String, expense: Expense) {
-        expenseDoc(userId, expenseId)
-            .set(expense, SetOptions.merge()).await()  //merges if this expense already exists
-    }
-    suspend fun loadExpense(userId: String, expenseId: String): Map<String, Any>? {
-        val snapshot = expenseDoc(userId, expenseId).get().await()
-        return snapshot.data
-    }
-
-    suspend fun updateExpense(userId: String, expenseId: String, changes: Map<String, Any>) {
-        expenseDoc(userId, expenseId).update(changes).await()
-    }
-
-    suspend fun deleteExpense(userId: String, expenseId: String) {
-        expenseDoc(userId, expenseId).delete().await()
-    }
-
-
     //for GROUP collection
-
+    //userId parameter will be passed as creator
     private fun groupDoc(userId: String, groupId: String) =
         db.collection("groups").document(groupId)
 
@@ -107,6 +75,41 @@ class FirestoreClass {
     suspend fun deleteGroup(userId: String, groupId: String) {
         groupDoc(userId,groupId).delete().await()
     }
+
+
+
+
+    //For EXPENSE collection
+    //Path parameters: groups -> expenses
+    fun generateExpenseId(groupId: String): String {
+        return db.collection("groups")
+            .document(groupId)
+            .collection("expenses")
+            .document()
+            .id
+    }
+
+    private fun expenseDoc(groupId: String, expenseId: String) =
+        db.collection("groups").document(groupId)
+            .collection("expenses").document(expenseId)
+
+    suspend fun saveExpense(groupId: String, expenseId: String, expense: Expense) {
+        expenseDoc(groupId, expenseId)
+            .set(expense, SetOptions.merge()).await()  //merges if this expense already exists
+    }
+    suspend fun loadExpense(groupId: String, expenseId: String): Map<String, Any>? {
+        val snapshot = expenseDoc(groupId, expenseId).get().await()
+        return snapshot.data
+    }
+
+    suspend fun updateExpense(groupId: String, expenseId: String, changes: Map<String, Any>) {
+        expenseDoc(groupId, expenseId).update(changes).await()
+    }
+
+    suspend fun deleteExpense(groupId: String, expenseId: String) {
+        expenseDoc(groupId, expenseId).delete().await()
+    }
+
 
 
 }

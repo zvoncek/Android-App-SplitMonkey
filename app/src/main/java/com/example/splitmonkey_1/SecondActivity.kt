@@ -25,7 +25,9 @@ class SecondActivity : AppCompatActivity() {
     private lateinit var emptyText: TextView
     private lateinit var clearButton: Button
     private lateinit var adapter: ExpenseAdapter
+    private lateinit var groupId: String
     val expenses = mutableListOf<Expense>()
+
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -66,6 +68,14 @@ class SecondActivity : AppCompatActivity() {
         updateListInformation(adapter.itemCount)
         //TVs live inside expense_item.xml
 
+        //groupId has to be passed
+        groupId = intent.getStringExtra(GroupKeys.EXTRA_GROUP_ID).orEmpty()
+        if (groupId.isBlank()) {
+            Toast.makeText(this, "No group selected", Toast.LENGTH_SHORT).show()
+            finish()
+            return
+        }
+
         loadExpenses()
 
 
@@ -84,9 +94,7 @@ class SecondActivity : AppCompatActivity() {
             return
         }
 
-        val query = db.collection("users").document(uid).collection("expenses")
-
-
+        val query = db.collection("groups").document(groupId).collection("expenses")
             query.get()
             .addOnSuccessListener { snapshot ->
                 expenses.clear() // Clears old items before refilling
@@ -101,9 +109,11 @@ class SecondActivity : AppCompatActivity() {
                         .thenBy { it.id }
                 )
                 adapter.notifyDataSetChanged()
+                updateListInformation(expenses.size)
             }
             .addOnFailureListener { exception ->
                 Log.e("ExpensesActivity", "Failed to load expenses", exception)
+                Toast.makeText(this, "Could not load expenses", Toast.LENGTH_SHORT).show()
             }
     }
 
@@ -129,7 +139,7 @@ class SecondActivity : AppCompatActivity() {
 
         lifecycleScope.launch {
             try {
-                FirestoreClass().deleteExpense(userId, expense.id)
+                FirestoreClass().deleteExpense(groupId, expense.id)
                 adapter.removeExpense(expense.id)
             } catch (e: Exception) {
                 Log.e("ExpensesActivity", "Failed to delete expense", e)

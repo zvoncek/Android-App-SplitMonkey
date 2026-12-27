@@ -67,6 +67,7 @@ class MainActivity : AppCompatActivity() {
             secondAct.putExtra(Keys.EXTRA_CURRENCY, currencySel)
             secondAct.putExtra(Keys.EXTRA_EXPENSE_ID, expense.id)
             saveExpenseRecord(expense)
+            secondAct.putExtra(GroupKeys.EXTRA_GROUP_ID, intent.getStringExtra(GroupKeys.EXTRA_GROUP_ID))
 
             startActivity(secondAct)
             finish()
@@ -84,23 +85,15 @@ class MainActivity : AppCompatActivity() {
             val expenseTitleEdit = findViewById<TextView>(R.id.expenseInput)
             val moneyEdit = findViewById<TextView>(R.id.moneyInput)
 
-            val uid = FirebaseAuth.getInstance().currentUser?.uid.orEmpty()
-            val expenseId = if (uid.isNotBlank()) {
-                firestoreClass.generateExpenseId(uid)
-            } else {
-                java.util.UUID.randomUUID().toString()
+            val groupId = intent.getStringExtra(GroupKeys.EXTRA_GROUP_ID)   //groups -> expenses
+            if (groupId.isNullOrBlank()) {
+                Toast.makeText(this, "No group selected", Toast.LENGTH_SHORT).show()
+                return null
             }
-
-
+            val expenseId = firestoreClass.generateExpenseId(groupId)
             val expenseTitleText = expenseTitleEdit.text.toString()
-            if (expenseTitleEdit == null || expenseTitleText.length > 200) {//Think about the value
-                //only non string value can be null
-                Toast.makeText(
-                    this,
-                    R.string.errorExpense,
-                    Toast.LENGTH_LONG  //later implement as text field?
-                ).show()
-                //expenseTitleText.requestFocus() //cursor on the mistake
+            if(expenseTitleText.isBlank() || expenseTitleText.length > 200){
+                Toast.makeText(this, R.string.errorExpense, Toast.LENGTH_LONG).show()
                 return null
             }
 
@@ -179,12 +172,13 @@ class MainActivity : AppCompatActivity() {
     }
 
     //Activity's function: reads and validates input data
+    //group -> expenses
     private fun saveExpenseRecord(expense: Expense) {
-        val uid = auth.currentUser?.uid ?: return
-        val expenseId = firestoreClass.generateExpenseId(uid)
+        val groupId = intent.getStringExtra(GroupKeys.EXTRA_GROUP_ID) ?: return
+        val expenseId = firestoreClass.generateExpenseId(groupId)
         lifecycleScope.launch {
             try {
-                firestoreClass.saveExpense(uid, expense.id, expense) //function from FirestoreClass
+                firestoreClass.saveExpense(groupId, expense.id, expense) //function from FirestoreClass
                 Toast.makeText(this@MainActivity, "Expense saved.", Toast.LENGTH_SHORT).show()
             } catch (e: Exception) {
                 Log.e("MainActivity", "Failed to save expense", e)

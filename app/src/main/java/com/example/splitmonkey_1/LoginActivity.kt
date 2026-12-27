@@ -78,7 +78,7 @@ class LoginActivity : AppCompatActivity() {
                     if (task.isSuccessful) {
                         progress.visibility = View.GONE
                         val user = auth.currentUser
-                        val intent = Intent(this, MainActivity::class.java)
+                        val intent = Intent(this, GroupsActivity::class.java)
                         startActivity(intent)
                         finish()
                     } else {

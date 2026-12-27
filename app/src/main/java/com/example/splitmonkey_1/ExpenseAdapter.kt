@@ -13,7 +13,9 @@ import androidx.recyclerview.widget.RecyclerView
 class ExpenseAdapter(
     private val expensesList: MutableList<Expense>,
     private val onItemClick: (Expense) -> Unit,
-    private val onListChanged: (Int) -> Unit) : RecyclerView.Adapter<ExpenseAdapter.ExpenseViewHolder>() {
+    private val onDeleteClick: (Expense) -> Unit,
+    private val onListChanged: (Int) -> Unit)
+    : RecyclerView.Adapter<ExpenseAdapter.ExpenseViewHolder>() {
     // The activity supplies this function.
     // We call it after deletion to update the counter and empty message.
 
@@ -89,6 +91,9 @@ class ExpenseAdapter(
             // Use the patient's ID, not a position saved during binding.
             removeExpense(expense.id)
         }
+        holder.deleteButton.setOnClickListener {
+            onDeleteClick(expense)
+        }
     }
 
     override fun getItemCount(): Int {
@@ -96,7 +101,7 @@ class ExpenseAdapter(
         return expensesList.size
     }
 
-    private fun removeExpense(expenseId: String) { //firestore Ids are strings
+    fun removeExpense(expenseId: String) { //firestore Ids are strings
 
         // Find the patient's CURRENT position.
         val position = expensesList.indexOfFirst { expense -> //datatype?

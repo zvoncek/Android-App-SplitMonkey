@@ -11,8 +11,9 @@ import androidx.recyclerview.widget.RecyclerView
 
 
 class GroupAdapter(
-    private val groups: MutableList<ExpenseGroup>,
-    private val onGroupClick: (ExpenseGroup) -> Unit
+    private val expenseGroups: MutableList<ExpenseGroup>,
+    private val onGroupClick: (ExpenseGroup) -> Unit,
+    private val onDeleteClick: (ExpenseGroup) -> Unit
 ) : RecyclerView.Adapter<GroupAdapter.GroupViewHolder>() {
 
     class GroupViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
@@ -26,18 +27,16 @@ class GroupAdapter(
     }
 
     override fun onBindViewHolder(holder: GroupViewHolder, position: Int) {
-        val group = groups[position]
+        val group = expenseGroups[position]
         holder.groupName.text = group.name
         holder.itemView.setOnClickListener { onGroupClick(group) }
     }
 
-    override fun getItemCount(): Int = groups.size
+    override fun getItemCount(): Int = expenseGroups.size
 
-    //TODO: delete function
-    /*private fun removeExpense(expenseId: String) { //firestore Ids are strings
+    fun removeGroup(expenseId: String) {
 
-        // Find the patient's CURRENT position.
-        val position = expensesList.indexOfFirst { expense -> //datatype?
+        val position = expenseGroups.indexOfFirst { expense -> //datatype?
             expense.id == expenseId
         }
 
@@ -46,14 +45,8 @@ class GroupAdapter(
             return
         }
 
-        // Step 1: change the data.
-        expensesList.removeAt(position)
-
-        // Step 2: tell RecyclerView which item was removed.
+        expenseGroups.removeAt(position)
         notifyItemRemoved(position)
-
-        // Update the activity's counter and empty message.
-        onListChanged(expensesList.size)
-    }*/
+    }
 
 }
